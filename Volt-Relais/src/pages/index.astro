@@ -1,0 +1,105 @@
+---
+import Layout from '../layouts/InnerLayout.astro';
+import Range from '../components/Range.astro';
+import reception from '../images/reception.png';
+import Arrival from '../components/Arrival.astro';
+import Budget from '../components/Budget.vue';
+import Glow from '../components/Glow.tsx';
+import Icon from '../components/Icon.astro';
+const benefits=[
+ ['calendar','Location flexible','À la journée ou plus'],
+ ['zap','Vente de groupes','Gamme KEMAGE'],
+ ['truck','Livraison à Douala','Sur rendez-vous'],
+ ['headset','Conseil personnalisé','Selon vos équipements']
+] as const;
+const questions=[
+ ['Quel groupe choisir pour mon événement ?','Indiquez les appareils prévus, leur puissance si vous la connaissez et ceux qui fonctionneront ensemble. Pour une réception, pensez à la sonorisation, à l’éclairage et au matériel du traiteur.'],
+ ['Combien coûte une location ?','Le simulateur présente des exemples de prix par jour. Le devis dépend du groupe, du nombre de jours et du lieu. Demandez le détail du transport, du carburant et de l’installation pour connaître le coût de votre projet.'],
+ ['Puis-je acheter plutôt que louer ?','Oui. Ouvrez la fiche du modèle qui vous intéresse et choisissez « Acheter ». Vous pourrez demander son prix et son délai de livraison sur WhatsApp.'],
+ ['Comment confirmer ma réservation ?','Préparez votre demande, puis envoyez le message sur WhatsApp. La réservation est effective après accord avec l’équipe sur le groupe, les dates et le tarif.']
+];
+---
+<Layout image={reception.src} title="Location et vente de groupes électrogènes à Douala" description="Réservez un groupe électrogène KEMAGE pour un événement, une boutique ou un chantier à Douala. Location et achat sur devis via WhatsApp.">
+  <Arrival/>
+  <section class="estimate" id="tarifs" aria-label="Simulateur de prix">
+    <div class="wrap"><Budget client:load/></div>
+  </section>
+  <section class="benefits" aria-label="Nos prestations">
+    <div class="wrap">{benefits.map(([icon,title,text])=><div><Icon name={icon} size={31}/><div><strong>{title}</strong><small>{text}</small></div></div>)}</div>
+  </section>
+  <section id="experience">
+    <div class="stage">
+      <div class="wrap stageInner">
+        <div class="stageCopy">
+          <div class="eyebrow"><i></i> KEMAGE · 3,5 kVA</div>
+          <h2>Le groupe<br/>{' '}sous tous<br/>{' '}les angles<span>.</span></h2>
+          <p id="chapter">Pour une réception, listez la sono, l’éclairage et le matériel du traiteur.</p>
+          <div class="chapterNav flex items-center" aria-label="Étapes du projet">
+            <button aria-pressed="true">01 · Besoin</button><button aria-pressed="false">02 · Devis</button><button aria-pressed="false">03 · Jour J</button>
+          </div>
+          <button class="btn" data-book data-product="2" data-mode="location">Réserver ce modèle <Icon name="up"/></button>
+        </div>
+        <div class="viewer">
+          <img loading="lazy" alt="KEMAGE 3,5 kVA" src="/images/kemage-35.webp"/>
+          <div class="orbit" hidden><button class="round" aria-label="Tourner à gauche"><Icon name="next"/></button><span>Vue 3D illustrative · Faites glisser</span><button class="round" aria-label="Tourner à droite"><Icon name="next"/></button></div>
+        </div>
+      </div>
+      <div class="progress"></div>
+    </div>
+  </section>
+  <Range/>
+  <section class="promise relative isolate">
+    <Glow client:media="(min-width: 1050px) and (prefers-reduced-motion: no-preference)"/>
+    <div class="wrap trust">
+      <div>
+        <div class="eyebrow"><i></i> Pourquoi Volt-Relais ?</div>
+        <h2>Vous avez déjà<br/>{" "}assez à <em>prévoir.</em></h2>
+        <button class="btn" data-book data-mode="conseil" data-product="">Parler de mon projet <Icon name="up"/></button>
+      </div>
+      <ol>
+        <li><h3>La puissance adaptée</h3><p>Une liste d’appareils suffit pour démarrer. Nous vérifions avec vous les équipements qui fonctionneront ensemble.</p></li>
+        <li><h3>Les frais expliqués</h3><p>Avant votre accord, demandez le détail du transport, de l’installation et du carburant en plus du groupe.</p></li>
+        <li><h3>Un créneau à confirmer</h3><p>Indiquez l’heure de la répétition ou de l’ouverture. Nous convenons du rendez-vous avec vous sur WhatsApp.</p></li>
+      </ol>
+    </div>
+  </section>
+  <section class="stories wrap" id="solutions">
+    {[
+     ['hero-volt-relais','Mariages et réceptions','Jusqu’au dernier morceau.','Préparer ma réception'],
+     ['activite-douala','Boutiques et restaurants','Le service continue.','Équiper mon commerce']
+    ].map(([img,usage,title,link])=><article><img loading="lazy" src={'/images/'+img+'.webp'} alt=""/><div><div class="eyebrow">{usage}</div><h2>{title}</h2><button class="text" data-book data-usage={usage} data-product="" data-mode="location">{link} <Icon name="up"/></button></div></article>)}
+  </section>
+  <section class="wrap section faq" id="questions">
+    <div><h2>Vos questions<span>.</span></h2><button class="text" data-book data-mode="conseil">Demander conseil <Icon name="up" size={16}/></button></div>
+    <div>{questions.map(([q,a])=><details name="faq"><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </section>
+</Layout>
+<script>
+  const stage=document.querySelector<HTMLElement>('#experience')!;
+  const tabs=stage.querySelectorAll<HTMLButtonElement>('.chapterNav button');
+  const messages=[stage.querySelector('#chapter')!.textContent!,'Vérifiez le tarif du groupe et les frais de transport, de carburant et d’installation.','Confirmez le lieu et l’heure de livraison avant les balances et l’arrivée de vos invités.'];
+  function chapter(index:number){
+    tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
+    stage.querySelector('#chapter')!.textContent=messages[index];
+  }
+  tabs.forEach((tab,i)=>tab.addEventListener('click',()=>{
+    chapter(i);
+    const length=stage.offsetHeight-innerHeight;
+    if(stage.classList.contains('live') && length>0)window.scrollTo({top:scrollY+stage.getBoundingClientRect().top+length*[0,.5,.995][i],behavior:'smooth'});
+  }));
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    stage.classList.add('pending');
+    const observe=new IntersectionObserver(entries=>{
+      if(!entries[0].isIntersecting)return;
+      observe.disconnect();
+      import('../lib/showroom').then(({mount})=>mount(stage,chapter)).catch(()=>{
+        stage.classList.remove('live');
+        document.querySelector('.explore span')!.textContent='Voir le groupe';
+      }).finally(()=>stage.classList.remove('pending'));
+    },{rootMargin:'150px'});
+    observe.observe(stage);
+  }else{
+    const link=document.querySelector<HTMLAnchorElement>('.explore')!;
+    link.querySelector('span')!.textContent='Voir le groupe';
+  }
+</script>

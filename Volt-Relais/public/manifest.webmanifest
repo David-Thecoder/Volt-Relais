@@ -1,0 +1,13 @@
+{
+  "id": "/", "name": "Volt-Relais – Groupes électrogènes",
+  "short_name": "Volt-Relais", "lang":"fr",
+  "description":"Location et vente de groupes KEMAGE à Douala.",
+  "start_url":"/?source=pwa", "scope":"/", "display":"standalone",
+  "background_color":"#faf9f6", "theme_color":"#faf9f6",
+  "icons":[
+    {"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"},
+    {"src":"/icons/volt-relais-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"/icons/volt-relais-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"/icons/volt-relais-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

@@ -1,0 +1,31 @@
+---
+import {generators} from '../data/generators';
+import Icon from './Icon.astro';
+import {offerFor,fcfa,fleetSize} from '../data/pricing';
+const {filter=false}=Astro.props;
+---
+<section class="wrap range section" id="catalogue">
+  {filter ? <><div class="eyebrow">Catalogue KEMAGE</div><h1>Nos groupes<span>.</span></h1><p class="intro">Cinq modèles, {fleetSize} unités dans ce parc de démonstration. Comparez les tarifs indicatifs avant de nous appeler.</p>
+    <div class="filters" role="group" aria-label="Filtrer les groupes">{['Tous','Portable','Diesel','Inverter'].map((c,i)=><button data-category={c} aria-pressed={i===0}>{c}</button>)}</div></> :
+    <div class="sectionHead"><h2>La gamme KEMAGE<span>.</span></h2><a class="text" href="/groupes/">Tout le catalogue <Icon name="up" size={17}/></a></div>}
+  <div class="products">
+    {(filter?generators:[generators[0],generators[1],generators[4]]).map(g=>
+      <article class="product" data-type={g.category}>
+        <a class="productImage" href={'/groupes/'+g.id+'/'} aria-label={'Détails '+g.name}><img src={g.image} loading="lazy" alt={g.name} class:list={{compact:g.id<=2}}/><span class="round"><Icon name="up"/></span></a>
+        <div class="category">{g.category} · {offerFor(g.id).fleet} unités fictives</div>
+        <h3><a href={'/groupes/'+g.id+'/'}>{g.name}</a></h3>
+        <p>{g.summary}</p>
+        <div class="priceList"><div>Location <b>{fcfa(offerFor(g.id).daily)} / jour</b></div><div>Achat <b>{fcfa(offerFor(g.id).sale)}</b></div><small>Tarifs de démonstration</small></div>
+        <button class="text" data-book data-product={g.id}>Demander un devis <Icon name="next" size={17}/></button>
+      </article>)}
+  </div>
+</section>
+<script>
+  const filters=document.querySelectorAll<HTMLButtonElement>('[data-category]');
+  filters.forEach(btn=>btn.addEventListener('click',()=>{
+    filters.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+    document.querySelectorAll<HTMLElement>('[data-type]').forEach(card=>{
+      card.hidden=btn.dataset.category!=='Tous' && btn.dataset.category!==card.dataset.type;
+    })
+  }));
+</script>

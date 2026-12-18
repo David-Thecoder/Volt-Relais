@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/InnerLayout.astro';
+import Icon from '../components/Icon.astro';
+const offers=[
+ ['Location','Un événement à préparer ?','Pour un mariage, un baptême ou une cérémonie, indiquez la date, le quartier et la durée. Précisez les horaires de répétition et de réception pour inclure le temps de préparation.','hero-volt-relais','Préparer ma location','Réception'],
+ ['Achat','Équiper votre commerce','À quelle fréquence avez-vous besoin d’un groupe ? Pour choisir entre location et achat, comparez vos heures d’utilisation, le budget et les appareils indispensables à votre activité.','activite-douala','Demander un prix','Commerce'],
+ ['Conseil','Une puissance à vérifier','Envoyez la liste des appareils et, si possible, une photo de leurs plaques sur WhatsApp. Pour un chantier, précisez les machines qui démarrent ensemble et les contraintes d’accès au site.','installation-humaine','Demander conseil','Étude de puissance']
+];
+---
+<Layout title="Services de location, vente et conseil" description="Préparez une location ou un achat de groupe électrogène à Douala. Conseils, livraison et installation sur devis.">
+ <div class="wrap section services">
+   <div class="eyebrow">Nos services</div>
+   <h1>De quoi avez-vous besoin<span> ?</span></h1>
+   {offers.map(([mode,title,copy,img,cta,usage])=><article class="split">
+     <img src={'/images/'+img+'.webp'} alt=""/>
+     <div><div class="eyebrow">{mode}</div><h2>{title}</h2><p>{copy}</p>
+     <button class="btn" data-book data-mode={mode.toLowerCase()} data-usage={usage}>{cta} <Icon name="up"/></button></div>
+   </article>)}
+   <div class="advice"><div><h3>Livraison à Douala</h3><p>Donnez un point de repère et votre créneau. L’équipe précisera le coût du transport, les conditions d’installation et le retour du groupe.</p></div><button class="text" data-book data-usage="Livraison à Douala" data-mode="conseil">Vérifier ma zone <Icon name="up"/></button></div>
+ </div>
+</Layout>

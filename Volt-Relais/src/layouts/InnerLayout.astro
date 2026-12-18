@@ -1,0 +1,81 @@
+---
+import '../styles/store.css';
+import '../styles/relais.css';
+import Icon from '../components/Icon.astro';
+import Booking from '../components/Booking.astro';
+import {chat,phone} from '../data/generators';
+const {title,description,image='/images/kemage-studio.webp'}=Astro.props;
+const base=Astro.site!;
+const path=Astro.url.pathname;
+const links=[['Accueil','/'],['Nos groupes','/groupes/'],['Tarifs','/#tarifs'],['Services','/services/'],['FAQ','/#questions']];
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title} | Volt-Relais</title>
+  <meta name="description" content={description}/>
+  <meta name="robots" content={import.meta.env.SITE.startsWith('https://')?'index,follow':'noindex,nofollow'}/>
+  <link rel="canonical" href={new URL(path,base)}/>
+  <meta property="og:title" content={title}/>
+  <meta property="og:description" content={description}/>
+  <meta property="og:image" content={new URL(image,base)}/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content={new URL(path,base)}/>
+  <meta property="og:locale" content="fr_CM"/>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context':'https://schema.org','@type':'Organization',name:'Volt-Relais',
+    telephone:'+'+phone,url:base.toString(),areaServed:'Douala, Cameroun'
+  })}></script>
+  <meta name="theme-color" content="#faf9f6"/>
+  <link rel="manifest" href="/manifest.webmanifest"/>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  <link rel="apple-touch-icon" href="/icons/volt-relais-apple-180.png"/>
+</head>
+<body class:list={{home:path==='/'}}>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header>
+  <div class="wrap head">
+    <a class="brand" href="/" aria-label="Volt-Relais, accueil"><svg width="33" height="36" viewBox="0 0 44 48" aria-hidden="true"><path stroke="#ff7921" stroke-width="5" fill="none" stroke-linecap="round" d="M22 5a19 19 0 0 0-16 29M22 43a19 19 0 0 0 16-29"/><path fill="currentColor" d="M34 0 10 27h11l-11 21 25-28H24Z"/></svg><span>Volt<b>-Relais</b></span></a>
+    <nav id="navigation" aria-label="Menu principal">
+      {links.map(([text,url])=><a href={url} aria-current={(url===path || url==='/groupes/' && path.startsWith(url))?'page':undefined}>{text}</a>)}
+    </nav>
+    <a href={chat} target="_blank" rel="noopener noreferrer" class="btn black direct" aria-label="Contacter Volt-Relais sur WhatsApp"><Icon name="chat" size={21}/> WhatsApp <Icon name="up" size={16}/></a>
+    <button class="toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><i></i><i></i></button>
+  </div>
+</header>
+<main id="contenu"><slot/></main>
+<footer>
+  <div class="wrap">
+    <div class="final"><h2>Parlons de votre projet<span>.</span></h2><button class="btn" data-book>Demander un devis <Icon name="up"/></button></div>
+    <div class="foot">
+      <div><strong>Volt-Relais</strong><p>Location et vente de groupes électrogènes<br/>Douala, Cameroun</p></div>
+      <div>{links.map(([text,url])=><a href={url}>{text}</a>)}</div>
+      <div><a href={chat} target="_blank" rel="noopener noreferrer">WhatsApp <Icon name="up" size={15}/></a><a href={'tel:+'+phone}>+237 6 56 49 52 88</a></div>
+    </div>
+    <small>© {new Date().getFullYear()} Volt-Relais · Visuels illustratifs. Parc et prix de démonstration. Disponibilité à confirmer.</small>
+  </div>
+</footer>
+<Booking/>
+<div id="offline" role="status" hidden>Hors connexion. Reconnectez-vous pour ouvrir WhatsApp.</div>
+<script>
+  const toggle=document.querySelector('.toggle')!;
+  const menu=document.querySelector('nav')!;
+  function updateMenu(show:boolean){
+    toggle.setAttribute('aria-expanded',String(show));
+    menu.classList.toggle('open',show);
+  }
+  toggle.addEventListener('click',()=>updateMenu(!menu.classList.contains('open')));
+  document.addEventListener('click',e=>{if(!toggle.contains(e.target as Node))updateMenu(false)});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && menu.classList.contains('open')){updateMenu(false); (toggle as HTMLElement).focus()}
+  });
+  function connection(){document.getElementById('offline')!.hidden=navigator.onLine}
+  window.addEventListener('online',connection);
+  window.addEventListener('offline',connection);
+  connection();
+  if(import.meta.env.PROD && location.protocol!=='file:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script>
+</body>
+</html>

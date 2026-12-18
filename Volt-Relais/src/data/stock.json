@@ -1,0 +1,7 @@
+[
+  {"id":1,"fleet":6,"daily":35000,"sale":325000},
+  {"id":2,"fleet":5,"daily":50000,"sale":465000},
+  {"id":3,"fleet":3,"daily":75000,"sale":890000},
+  {"id":4,"fleet":2,"daily":115000,"sale":1790000},
+  {"id":5,"fleet":4,"daily":65000,"sale":680000}
+]

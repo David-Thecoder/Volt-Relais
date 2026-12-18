@@ -1,0 +1,35 @@
+---
+import Layout from '../../layouts/InnerLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { generators, type Generator } from '../../data/generators';
+import {offerFor,fcfa} from '../../data/pricing';
+export function getStaticPaths(){
+  return generators.map(generator=>({params:{id:String(generator.id)},props:{generator}}));
+}
+interface Props { generator: Generator }
+const {generator:g}=Astro.props;
+const price=offerFor(g.id);
+const next=generators[g.id%generators.length];
+---
+<Layout title={g.name+' à Douala'} description={g.summary} image={g.image}>
+  <div class="wrap detail">
+    <a class="back" href="/groupes/">← Tous les groupes</a>
+    <div class="split">
+      <div class="portrait"><img class:list={{compact:g.id<=2}} src={g.image} alt={g.name}/></div>
+      <div>
+        <div class="eyebrow">{g.category} · Location et vente</div>
+        <h1>{g.name}<span>.</span></h1>
+        <p class="intro">{g.summary}</p>
+        <dl>
+          <div><dt>Puissance</dt><dd>{g.outputLabel}</dd></div>
+          <div><dt>Location</dt><dd>{fcfa(price.daily)} / jour</dd></div>
+          <div><dt>Achat</dt><dd>{fcfa(price.sale)}</dd></div>
+          <div><dt>Disponibilité</dt><dd>À confirmer</dd></div>
+        </dl>
+        <p class="fine">Prix fictifs, hors transport, installation et carburant.</p>
+        <div class="actions"><button class="btn" data-book data-mode="location" data-product={g.id}>Réserver <Icon name="up"/></button><button class="btn black" data-book data-product={g.id} data-mode="achat">Acheter <Icon name="up"/></button></div>
+      </div>
+    </div>
+    <div class="advice"><div><h3>Pour préparer votre devis</h3><p>{g.example}</p></div><a class="text" href={'/groupes/'+next.id+'/'}>Modèle suivant <Icon name="next"/></a></div>
+  </div>
+</Layout>
